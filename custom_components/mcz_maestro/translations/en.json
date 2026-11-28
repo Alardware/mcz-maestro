@@ -255,6 +255,9 @@
       },
       "antifreeze": {
         "name": "Frost protection (raw)"
+      },
+      "last_command": {
+        "name": "Last command"
       }
     },
     "binary_sensor": {

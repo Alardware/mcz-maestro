@@ -256,3 +256,55 @@ async def test_command_offline_raises(hass: HomeAssistant, fake_cloud) -> None:
         await _call(hass, "switch", SERVICE_TURN_OFF, "switch.poele_eco_stop")
     with pytest.raises(HomeAssistantError):
         await _call(hass, "button", "press", "button.poele_refresh")
+
+
+@pytest.mark.parametrize("paused_code", [45, 46])
+async def test_heat_request_does_not_relight_paused_stove(
+    hass: HomeAssistant, fake_cloud, paused_code
+) -> None:
+    """Eco Stop pause: asking for heat must not force an ignition (delay/hysteresis)."""
+    entry = await setup_integration(hass, fake_cloud)
+    fake_cloud.set_value(1, paused_code)
+    await entry.runtime_data.cloud.request_info()
+    await wait_for(lambda: _state(hass, CLIMATE_ID).attributes[ATTR_HVAC_ACTION] == "idle")
+    assert _state(hass, CLIMATE_ID).state == "heat"
+
+    await _call(hass, CLIMATE, SERVICE_TURN_ON, CLIMATE_ID)
+    await _call(hass, CLIMATE, SERVICE_SET_HVAC_MODE, CLIMATE_ID, **{ATTR_HVAC_MODE: "heat"})
+    await _call(
+        hass,
+        CLIMATE,
+        SERVICE_SET_TEMPERATURE,
+        CLIMATE_ID,
+        **{ATTR_TEMPERATURE: 17, ATTR_HVAC_MODE: "heat"},
+    )
+    await assert_sent(fake_cloud, "C|WriteParametri|42|34")
+    assert "C|WriteParametri|34|1" not in fake_cloud.commands
+
+
+async def test_heat_request_lights_a_stopped_stove(hass: HomeAssistant, fake_cloud) -> None:
+    entry = await setup_integration(hass, fake_cloud)
+    fake_cloud.set_value(1, 0)
+    await entry.runtime_data.cloud.request_info()
+    await wait_for(lambda: _state(hass, CLIMATE_ID).state == "off")
+    await _call(hass, CLIMATE, SERVICE_TURN_ON, CLIMATE_ID)
+    await assert_sent(fake_cloud, "C|WriteParametri|34|1")
+
+
+async def test_last_command_sensor(hass: HomeAssistant, fake_cloud) -> None:
+    entry = await setup_integration(hass, fake_cloud)
+    sensor = "sensor.poele_last_command"
+    assert _state(hass, sensor).state == "unknown"
+    await _call(hass, "switch", SERVICE_TURN_OFF, "switch.poele_eco_stop")
+    await wait_for(lambda: _state(hass, sensor).state == "C|WriteParametri|41|0")
+    attrs = _state(hass, sensor).attributes
+    assert attrs["source"] == "user"
+    assert attrs["sent_at"]
+    registry = er.async_get(hass)
+    assert registry.async_get(sensor).entity_category is EntityCategory.DIAGNOSTIC
+    # Safety interventions are labelled as such.
+    entry.runtime_data.cloud  # noqa: B018 - keep the entry referenced
+    fake_cloud.set_value(6, 62)  # 31 °C -> safety switches the stove off
+    await entry.runtime_data.cloud.request_info()
+    await wait_for(lambda: _state(hass, sensor).state == "C|WriteParametri|34|40")
+    assert _state(hass, sensor).attributes["source"] == "safety"

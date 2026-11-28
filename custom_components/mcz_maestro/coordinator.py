@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
@@ -38,12 +38,15 @@ from .const import (
     SAFETY_DEFAULTS,
     STALE_AFTER,
 )
-from .protocol import MaestroState
+from .protocol import MaestroState, cmd_power
 from .safety import SafetyAction, SafetyConfig, SafetyGuard, SafetyResult
 
 _LOGGER = logging.getLogger(__name__)
 
 type MaestroConfigEntry = ConfigEntry[MaestroCoordinator]
+
+# After a switch-off from HA, a switch-on within this time is always sent.
+POWER_OFF_GRACE = 60.0
 
 
 def safety_options(options) -> dict:
@@ -97,6 +100,9 @@ class MaestroCoordinator(DataUpdateCoordinator[MaestroState]):
         self._last_params_request: float | None = None
         self._last_alarm: int | None = None
         self._texts_cache: dict[tuple[str, str], dict[str, str]] = {}
+        # Last write sent to the stove: (command, "user" | "safety", UTC time).
+        self.last_command: tuple[str, str, datetime] | None = None
+        self._user_power_off_at: float | None = None
         self.safety = SafetyGuard(safety_config(entry.options))
         self._safety_notify = bool(safety_options(entry.options)[CONF_SAFETY_NOTIFY])
 
@@ -218,6 +224,7 @@ class MaestroCoordinator(DataUpdateCoordinator[MaestroState]):
         try:
             for command in result.commands:
                 await self.cloud.send(command)
+                self._record(command, "safety")
         except NotConnected:
             _LOGGER.warning("Safety %s not applied: MCZ cloud offline, will retry", result.action)
             return
@@ -296,6 +303,20 @@ class MaestroCoordinator(DataUpdateCoordinator[MaestroState]):
             pass
 
     # ------------------------------------------------------------- commands
+    @callback
+    def _record(self, command: str, source: str) -> None:
+        """Keep the last command for the diagnostic sensor (and the logs)."""
+        _LOGGER.debug("Sent %s (%s)", command, source)
+        self.last_command = (command, source, dt_util.utcnow())
+        if source == "user" and command == cmd_power(False):
+            self._user_power_off_at = self.hass.loop.time()
+        self.async_update_listeners()
+
+    def power_off_pending(self) -> bool:
+        """A user switch-off was sent less than a minute ago (frames may still say "on")."""
+        sent = self._user_power_off_at
+        return sent is not None and self.hass.loop.time() - sent < POWER_OFF_GRACE
+
     async def async_send(self, command: str) -> None:
         """Send a command, as a Home Assistant error when offline."""
         try:
@@ -304,3 +325,4 @@ class MaestroCoordinator(DataUpdateCoordinator[MaestroState]):
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="not_connected"
             ) from err
+        self._record(command, "user")

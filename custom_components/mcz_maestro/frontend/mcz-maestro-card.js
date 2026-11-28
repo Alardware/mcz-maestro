@@ -2,7 +2,7 @@
  * mcz-maestro-card — Lovelace card for the MCZ Maestro (legacy app) integration.
  * Vanilla web component, no external dependency. Served by the integration.
  */
-const CARD_VERSION = "0.2.0";
+const CARD_VERSION = "0.2.1";
 const DOMAIN = "mcz_maestro";
 const SCALE_MIN = 10;
 const SCALE_MAX = 30;

@@ -51,11 +51,15 @@ Manual install: copy `custom_components/mcz_maestro` into `/config/custom_compon
 | Fan | Room fan: speeds 1–5 + Auto |
 | Select | Power level 1–5 (used in Manual) |
 | Switches | Eco Stop, Chrono, Silent, Active, Sounds |
-| Sensors | State, alarm, room temperature, flue gas temperature, setpoint, motherboard temperature, current power, flue fan, auger (live / setpoint), Active (live / setpoint), hours before service, operating time (total + per power level), minutes before shutdown, ignitions, season, stove clock |
+| Sensors | State, alarm, room temperature, flue gas temperature, setpoint, motherboard temperature, current power, flue fan, auger (live / setpoint), Active (live / setpoint), hours before service, operating time (total + per power level), minutes before shutdown, ignitions, season, stove clock, last command sent (with its source: you or a safety) |
 | Binary sensors | Heating, alarm, igniter, brazier to clean, pellets empty (if the stove has the sensor), MCZ cloud |
 | Buttons | Reset alarm, sync stove clock, refresh |
 
 Left out on purpose: technical menu, factory settings, motor diagnostics.
+
+A stove that is running or paused by Eco Stop is never forced to relight: a "heat" request
+from HA (automation, schedule, assistant) lets the stove keep its own activation delay and
+restart hysteresis.
 Chrono time slots are still edited in the MCZ app (the Chrono switch turns them on or off).
 
 ## Card

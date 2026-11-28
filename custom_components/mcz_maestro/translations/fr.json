@@ -255,6 +255,9 @@
       },
       "antifreeze": {
         "name": "Hors-gel (brut)"
+      },
+      "last_command": {
+        "name": "Dernière commande"
       }
     },
     "binary_sensor": {

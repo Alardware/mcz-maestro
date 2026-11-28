@@ -51,11 +51,15 @@ Installation manuelle : copier `custom_components/mcz_maestro` dans `/config/cus
 | Ventilateur | Ventilateur ambiance : vitesses 1–5 + Auto |
 | Sélecteur | Puissance 1–5 (utilisée en Manuel) |
 | Interrupteurs | Eco Stop, Chrono, Silence, Active, Sons |
-| Capteurs | État, alarme, T° ambiante, T° fumées, consigne, T° carte mère, puissance actuelle, extracteur fumées, vis sans fin (réel / consigne), Active (réel / consigne), heures avant entretien, temps de fonctionnement (total + par puissance), minutes avant extinction, allumages, saison, horloge du poêle |
+| Capteurs | État, alarme, T° ambiante, T° fumées, consigne, T° carte mère, puissance actuelle, extracteur fumées, vis sans fin (réel / consigne), Active (réel / consigne), heures avant entretien, temps de fonctionnement (total + par puissance), minutes avant extinction, allumages, saison, horloge du poêle, dernière commande envoyée (avec sa source : vous ou une sécurité) |
 | Binaires | En chauffe, alarme, bougie, brasero à nettoyer, granulés vides (si capteur), cloud MCZ |
 | Boutons | Réinitialiser l'alarme, mettre le poêle à l'heure, rafraîchir |
 
 Volontairement absents : menu technique, réglages usine, diagnostic moteur.
+
+Un poêle déjà en marche ou en pause Eco Stop n'est jamais rallumé de force : une demande
+« chauffer » venue de HA (automatisation, planning, assistant) laisse le poêle respecter son
+délai d'activation et son hystérésis de rallumage.
 L'édition des plages Chrono reste dans l'appli MCZ (l'interrupteur Chrono les active).
 
 ## Carte

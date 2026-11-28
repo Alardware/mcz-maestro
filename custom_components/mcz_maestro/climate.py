@@ -88,11 +88,25 @@ class MaestroClimate(MaestroEntity, ClimateEntity):
             return None
         return PRESET_DYNAMIC if self.state_data.dynamic else PRESET_MANUAL
 
+    async def _power_on(self) -> None:
+        """Light the stove only if it is stopped.
+
+        Running or paused by Eco Stop counts as on: the stove decides itself when to
+        relight (activation delay, restart hysteresis). A power-on command there would
+        force an immediate ignition.
+        """
+        if self.state_data.is_on and not self.coordinator.power_off_pending():
+            return
+        await self._send(cmd_power(True))
+
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
-        await self._send(cmd_power(hvac_mode == HVACMode.HEAT))
+        if hvac_mode == HVACMode.HEAT:
+            await self._power_on()
+        else:
+            await self._send(cmd_power(False))
 
     async def async_turn_on(self) -> None:
-        await self._send(cmd_power(True))
+        await self._power_on()
 
     async def async_turn_off(self) -> None:
         await self._send(cmd_power(False))

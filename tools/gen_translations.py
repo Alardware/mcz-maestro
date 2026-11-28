@@ -298,6 +298,7 @@ def build(i: int) -> dict:
                 "stove_clock": name("Stove clock", "Horloge du poêle", "Orologio stufa", "Ofenuhr"),
                 "profile": name("Profile (raw)", "Profil (brut)", "Profilo (grezzo)", "Profil (roh)"),
                 "antifreeze": name("Frost protection (raw)", "Hors-gel (brut)", "Antigelo (grezzo)", "Frostschutz (roh)"),
+                "last_command": name("Last command", "Dernière commande", "Ultimo comando", "Letzter Befehl"),
             },
             "binary_sensor": {
                 "heating": name("Heating", "En chauffe", "In riscaldamento", "Heizt"),

@@ -255,6 +255,9 @@
       },
       "antifreeze": {
         "name": "Frostschutz (roh)"
+      },
+      "last_command": {
+        "name": "Letzter Befehl"
       }
     },
     "binary_sensor": {

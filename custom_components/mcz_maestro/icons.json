@@ -50,7 +50,8 @@
       "season": { "default": "mdi:weather-snowy", "state": { "summer": "mdi:weather-sunny" } },
       "stove_clock": { "default": "mdi:clock-outline" },
       "profile": { "default": "mdi:tune" },
-      "antifreeze": { "default": "mdi:snowflake-thermometer" }
+      "antifreeze": { "default": "mdi:snowflake-thermometer" },
+      "last_command": { "default": "mdi:console-line" }
     },
     "binary_sensor": {
       "heating": { "default": "mdi:fire", "state": { "off": "mdi:fire-off" } },

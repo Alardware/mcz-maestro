@@ -169,7 +169,9 @@ async def async_setup_entry(
     entry: MaestroConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities(MaestroSensor(entry.runtime_data, d) for d in SENSORS)
+    async_add_entities(
+        [*(MaestroSensor(entry.runtime_data, d) for d in SENSORS), MaestroLastCommandSensor(entry.runtime_data)]
+    )
 
 
 class MaestroSensor(MaestroEntity, SensorEntity):
@@ -184,3 +186,29 @@ class MaestroSensor(MaestroEntity, SensorEntity):
     @property
     def native_value(self):
         return self.entity_description.value_fn(self.state_data)
+
+
+class MaestroLastCommandSensor(MaestroEntity, SensorEntity):
+    """Last command Home Assistant sent to the stove, and who asked for it.
+
+    Its history answers "did Home Assistant do this?" when the stove changes mode
+    or relights unexpectedly.
+    """
+
+    _attr_translation_key = "last_command"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: MaestroCoordinator) -> None:
+        super().__init__(coordinator, "last_command")
+
+    @property
+    def native_value(self) -> str | None:
+        last = self.coordinator.last_command
+        return last[0] if last else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str | None]:
+        last = self.coordinator.last_command
+        if not last:
+            return {"source": None, "sent_at": None}
+        return {"source": last[1], "sent_at": last[2].isoformat()}

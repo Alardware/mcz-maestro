@@ -255,6 +255,9 @@
       },
       "antifreeze": {
         "name": "Antigelo (grezzo)"
+      },
+      "last_command": {
+        "name": "Ultimo comando"
       }
     },
     "binary_sensor": {
