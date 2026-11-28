@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/emblem.svg" width="112" alt=""></p>
+<p align="center"><img src="docs/emblem.png" width="112" alt=""></p>
 
 # MCZ Maestro (cloud) pour Home Assistant
 
