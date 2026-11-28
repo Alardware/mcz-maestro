@@ -1,109 +1,89 @@
 
 <svg xmlns="http://www.w3.org/2000/svg"
-     width="480"
-     height="480"
-     viewBox="0 0 480 480"
+     width="256"
+     height="256"
+     viewBox="0 0 256 256"
      role="img"
-     aria-label="Logo MCZ rouge sur fond lumineux orange">
+     aria-label="Logo MCZ">
 
   <defs>
-    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#100a04"/>
-      <stop offset="0.55" stop-color="#160d04"/>
+      <stop offset="0.65" stop-color="#160d04"/>
       <stop offset="1" stop-color="#42200a"/>
     </linearGradient>
 
-    <linearGradient id="glow" x1="0" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#ff9b18" stop-opacity="0"/>
-      <stop offset="1" stop-color="#f0780c" stop-opacity="0.95"/>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0780c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#f0780c" stop-opacity="0.9"/>
     </linearGradient>
 
     <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff1520"/>
+      <stop offset="0" stop-color="#ff1923"/>
       <stop offset="1" stop-color="#e90016"/>
     </linearGradient>
 
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feGaussianBlur stdDeviation="3"/>
-    </filter>
+    <clipPath id="rounded">
+      <rect width="256" height="256" rx="32"/>
+    </clipPath>
   </defs>
 
-  <!-- Arrière-plan -->
-  <rect width="480" height="480" fill="url(#background)"/>
+  <g clip-path="url(#rounded)">
 
-  <!-- Halo lumineux inférieur -->
-  <path d="M0 365 Q180 335 480 345 V480 H0 Z"
-        fill="url(#glow)"/>
+    <!-- Fond -->
+    <rect width="256" height="256" fill="url(#bg)"/>
 
-  <ellipse cx="245" cy="405" rx="280" ry="65"
-           fill="#f47b12" opacity="0.12"
-           filter="url(#shadow)"/>
+    <!-- Lumière orange -->
+    <path d="M0 195 Q125 175 256 185 V256 H0 Z"
+          fill="url(#light)"/>
 
-  <!-- Ombre du logo -->
-  <g transform="translate(0 5)" fill="#080800" opacity="0.9">
-    <path d="M29 285 L112 174 H144 V235
-             L197 174 H230 V285 H174
-             V234 L143 285 H91 L127 220
-             L62 285 Z"/>
+    <!-- Logo MCZ -->
+    <g transform="translate(2 0) scale(0.55)"
+       stroke-linejoin="round">
 
-    <path d="M285 171
-             C307 171 323 178 335 192
-             V175 H430 V203
-             L371 260 H430 V286 H333
-             V260 L392 201 H338
-             C326 187 310 180 291 180
-             C265 180 249 199 249 229
-             C249 257 266 275 291 275
-             C310 275 326 266 338 252
-             V278 C323 289 305 294 285 294
-             C247 294 224 268 224 232
-             C224 195 248 171 285 171 Z"/>
+      <!-- Ombre -->
+      <g transform="translate(0 5)" fill="#080800">
+        <path d="M29 285 L112 174 H144 V235
+                 L197 174 H230 V285 H174
+                 V234 L143 285 H91 L127 220
+                 L62 285 Z"/>
+
+        <path d="M285 171 C307 171 323 178 335 192
+                 V215 C324 199 310 187 291 187
+                 C265 187 249 204 249 230
+                 C249 257 266 275 291 275
+                 C310 275 326 266 338 252
+                 V278 C323 289 305 294 285 294
+                 C247 294 224 268 224 232
+                 C224 195 248 171 285 171 Z"/>
+
+        <path d="M334 175 H430 V203 L371 260
+                 H430 V285 H333 V260 L392 201 H334 Z"/>
+      </g>
+
+      <!-- M -->
+      <path fill="url(#red)" stroke="#a9000c" stroke-width="2"
+            d="M29 285 L112 174 H144 V235
+               L197 174 H230 V285 H174
+               V234 L143 285 H91 L127 220
+               L62 285 Z"/>
+
+      <!-- C -->
+      <path fill="url(#red)" stroke="#a9000c" stroke-width="2"
+            d="M285 171 C307 171 323 178 335 192
+               V215 C324 199 310 187 291 187
+               C265 187 249 204 249 230
+               C249 257 266 275 291 275
+               C310 275 326 266 338 252
+               V278 C323 289 305 294 285 294
+               C247 294 224 268 224 232
+               C224 195 248 171 285 171 Z"/>
+
+      <!-- Z -->
+      <path fill="url(#red)" stroke="#a9000c" stroke-width="2"
+            d="M334 175 H430 V203 L371 260
+               H430 V285 H333 V260 L392 201 H334 Z"/>
+
+    </g>
   </g>
-
-  <!-- Logo MCZ -->
-  <g fill="url(#red)" stroke="#a9000c" stroke-width="1.5"
-     stroke-linejoin="round">
-
-    <!-- M -->
-    <path d="M29 285
-             L112 174
-             H144
-             V235
-             L197 174
-             H230
-             V285
-             H174
-             V234
-             L143 285
-             H91
-             L127 220
-             L62 285 Z"/>
-
-    <!-- C -->
-    <path d="M285 171
-             C307 171 323 178 335 192
-             V215
-             C324 199 310 187 291 187
-             C265 187 249 204 249 230
-             C249 257 266 275 291 275
-             C310 275 326 266 338 252
-             V278
-             C323 289 305 294 285 294
-             C247 294 224 268 224 232
-             C224 195 248 171 285 171 Z"/>
-
-    <!-- Z -->
-    <path d="M334 175
-             H430
-             V203
-             L371 260
-             H430
-             V285
-             H333
-             V260
-             L392 201
-             H334 Z"/>
-  </g>
-
 </svg>
-
