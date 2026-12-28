@@ -138,6 +138,8 @@ class MaestroState:
 
     state_code: int | None
     fan: int | None
+    ducted_fan_1: int | None
+    ducted_fan_2: int | None
     fumes_temp: int | None
     ambient_temp: float | None
     igniter_on: bool | None
@@ -253,6 +255,8 @@ def parse_info(text: str) -> MaestroState:
     return MaestroState(
         state_code=h(1),
         fan=h(2),
+        ducted_fan_1=h(3),
+        ducted_fan_2=h(4),
         fumes_temp=h(5),
         ambient_temp=_half(h(6)),
         igniter_on=_flag(h(10)),
@@ -308,11 +312,25 @@ def cmd_power_level(level: int) -> str:
     return _write(36, level)
 
 
-def cmd_fan(speed: int) -> str:
-    """Set the room fan: 0 off, 1-5, 6 auto."""
+def _fan(param: int, speed: int) -> str:
     if not 0 <= speed <= 6:
         raise ValueError(f"fan speed out of range: {speed}")
-    return _write(37, speed)
+    return _write(param, speed)
+
+
+def cmd_fan(speed: int) -> str:
+    """Set the room fan: 0 off, 1-5, 6 auto."""
+    return _fan(37, speed)
+
+
+def cmd_ducted_fan_1(speed: int) -> str:
+    """Set the first ducted fan: 0 off, 1-5, 6 auto."""
+    return _fan(38, speed)
+
+
+def cmd_ducted_fan_2(speed: int) -> str:
+    """Set the second ducted fan: 0 off, 1-5, 6 auto."""
+    return _fan(39, speed)
 
 
 def cmd_dynamic(on: bool) -> str:

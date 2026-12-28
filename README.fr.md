@@ -48,7 +48,7 @@ Installation manuelle : copier `custom_components/mcz_maestro` dans `/config/cus
 | Type | Entités |
 |---|---|
 | Thermostat | Marche/arrêt, consigne (pas 0,5 °C), T° ambiante, préréglages **Dynamic** / **Manuel** |
-| Ventilateur | Ventilateur ambiance : vitesses 1–5 + Auto |
+| Ventilateur | Ventilateur ambiance, ventilateurs canalisés 1 et 2 : vitesses 1–5 + Auto. Les canalisés sont désactivés par défaut si le poêle les annonce à l'arrêt lors de leur première détection : à activer sur la page de l'appareil si ton poêle en a |
 | Sélecteur | Puissance 1–5 (utilisée en Manuel) |
 | Interrupteurs | Eco Stop, Chrono, Silence, Active, Sons |
 | Capteurs | État, alarme, T° ambiante, T° fumées, consigne, T° carte mère, puissance actuelle, extracteur fumées, vis sans fin (réel / consigne), Active (réel / consigne), heures avant entretien, temps de fonctionnement (total + par puissance), minutes avant extinction, allumages, saison, horloge du poêle, dernière commande envoyée (avec sa source : vous ou une sécurité) |

@@ -131,6 +131,56 @@ async def test_fan(hass: HomeAssistant, fake_cloud) -> None:
     await assert_sent(fake_cloud, "C|WriteParametri|37|0")
 
 
+@pytest.mark.parametrize(
+    ("entity_id", "field", "param"),
+    [("fan.poele_ducted_fan_1", 3, 38), ("fan.poele_ducted_fan_2", 4, 39)],
+)
+async def test_ducted_fans(hass: HomeAssistant, fake_cloud, entity_id, field, param) -> None:
+    # Frame start reported by a ducted stove: 01|0b|02|06|06|...
+    fake_cloud.set_value(2, 2)
+    fake_cloud.set_value(3, 6)
+    fake_cloud.set_value(4, 6)
+    await setup_integration(hass, fake_cloud)
+    assert _state(hass, "fan.poele_room_fan").attributes[ATTR_PERCENTAGE] == 40
+    assert _state(hass, entity_id).state == "on"
+    assert _state(hass, entity_id).attributes[FAN_PRESET] == "auto"
+
+    await _call(hass, FAN, SERVICE_SET_PERCENTAGE, entity_id, **{ATTR_PERCENTAGE: 60})
+    await assert_sent(fake_cloud, f"C|WriteParametri|{param}|3")
+    await wait_for(lambda: _state(hass, entity_id).attributes[ATTR_PERCENTAGE] == 60)
+    assert fake_cloud.values[field] == 3
+
+    await _call(hass, FAN, SERVICE_TURN_OFF, entity_id)
+    await assert_sent(fake_cloud, f"C|WriteParametri|{param}|0")
+    await wait_for(lambda: _state(hass, entity_id).state == "off")
+
+    await _call(hass, FAN, FAN_SET_PRESET, entity_id, **{FAN_PRESET: "auto"})
+    await assert_sent(fake_cloud, f"C|WriteParametri|{param}|6")
+
+    # The other two fans were left alone.
+    assert _state(hass, "fan.poele_room_fan").attributes[ATTR_PERCENTAGE] == 40
+    assert all(c.startswith(f"C|WriteParametri|{param}|") for c in fake_cloud.commands)
+
+
+async def test_ducted_fans_disabled_when_reported_off(hass: HomeAssistant, fake_cloud) -> None:
+    """0 means "off" or "no such fan": the entity exists but the user decides."""
+    await setup_integration(hass, fake_cloud)
+    registry = er.async_get(hass)
+    for entity_id in ("fan.poele_ducted_fan_1", "fan.poele_ducted_fan_2"):
+        assert registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        assert hass.states.get(entity_id) is None
+    assert _state(hass, "fan.poele_room_fan").state == "on"
+
+
+async def test_ducted_fan_stays_enabled_when_off_after_reload(hass: HomeAssistant, fake_cloud) -> None:
+    fake_cloud.set_value(3, 6)
+    entry = await setup_integration(hass, fake_cloud)
+    fake_cloud.set_value(3, 0)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    await wait_for(lambda: _state(hass, "fan.poele_ducted_fan_1").state == "off")
+
+
 async def test_power_select(hass: HomeAssistant, fake_cloud) -> None:
     await setup_integration(hass, fake_cloud)
     select_id = "select.poele_power_level"

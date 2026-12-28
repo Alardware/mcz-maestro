@@ -82,6 +82,26 @@
             }
           }
         }
+      },
+      "ducted_fan_1": {
+        "name": "Ducted fan 1",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Auto"
+            }
+          }
+        }
+      },
+      "ducted_fan_2": {
+        "name": "Ducted fan 2",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Auto"
+            }
+          }
+        }
       }
     },
     "select": {

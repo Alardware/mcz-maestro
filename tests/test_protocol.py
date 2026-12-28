@@ -50,6 +50,16 @@ def test_reference_frame_matches_info_screen() -> None:
     assert s.raw[0] == "01"
 
 
+def test_ducted_fans() -> None:
+    s = p.parse_info("01|0b|02|06|05|0|0")
+    assert (s.state_code, s.fan, s.ducted_fan_1, s.ducted_fan_2) == (11, 2, 6, 5)
+    assert p.cmd_ducted_fan_1(6) == "C|WriteParametri|38|6"
+    assert p.cmd_ducted_fan_2(0) == "C|WriteParametri|39|0"
+    for command in (p.cmd_ducted_fan_1, p.cmd_ducted_fan_2):
+        with pytest.raises(ValueError):
+            command(7)
+
+
 def test_half_degree_temperatures() -> None:
     s = p.parse_info(build_info_frame({6: 37, 26: 41}))
     assert s.ambient_temp == 18.5

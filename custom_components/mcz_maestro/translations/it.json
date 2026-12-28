@@ -82,6 +82,26 @@
             }
           }
         }
+      },
+      "ducted_fan_1": {
+        "name": "Ventilatore canalizzato 1",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Auto"
+            }
+          }
+        }
+      },
+      "ducted_fan_2": {
+        "name": "Ventilatore canalizzato 2",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "auto": "Auto"
+            }
+          }
+        }
       }
     },
     "select": {

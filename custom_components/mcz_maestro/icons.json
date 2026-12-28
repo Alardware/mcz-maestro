@@ -14,7 +14,9 @@
       }
     },
     "fan": {
-      "room_fan": { "default": "mdi:fan" }
+      "room_fan": { "default": "mdi:fan" },
+      "ducted_fan_1": { "default": "mdi:hvac" },
+      "ducted_fan_2": { "default": "mdi:hvac" }
     },
     "select": {
       "power_level": { "default": "mdi:speedometer" }

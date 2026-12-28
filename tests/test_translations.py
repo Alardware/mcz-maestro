@@ -9,6 +9,7 @@ import pytest
 
 from custom_components.mcz_maestro.binary_sensor import BINARY_SENSORS, PELLETS
 from custom_components.mcz_maestro.button import BUTTONS
+from custom_components.mcz_maestro.fan import FANS
 from custom_components.mcz_maestro.protocol import STATE_OPTIONS
 from custom_components.mcz_maestro.sensor import ALARM_OPTIONS, SENSORS
 from custom_components.mcz_maestro.switch import SWITCHES
@@ -43,7 +44,8 @@ def test_all_entity_keys_translated(lang) -> None:
         assert entity["switch"][desc.translation_key]["name"]
     for desc in BUTTONS:
         assert entity["button"][desc.translation_key]["name"]
-    assert entity["fan"]["room_fan"]["name"]
+    for desc in FANS:
+        assert entity["fan"][desc.translation_key]["name"]
     assert entity["select"]["power_level"]["name"]
     assert set(entity["climate"]["stove"]["state_attributes"]["preset_mode"]["state"]) == {"dynamic", "manual"}
     assert set(entity["sensor"]["state"]["state"]) == set(STATE_OPTIONS)

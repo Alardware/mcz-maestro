@@ -252,7 +252,19 @@ def build(i: int) -> dict:
                 "room_fan": {
                     "name": t("Room fan", "Ventilateur ambiance", "Ventilatore ambiente", "Raumgebläse"),
                     "state_attributes": {"preset_mode": {"state": {"auto": "Auto"}}},
-                }
+                },
+                **{
+                    f"ducted_fan_{n}": {
+                        "name": t(
+                            f"Ducted fan {n}",
+                            f"Ventilateur canalisé {n}",
+                            f"Ventilatore canalizzato {n}",
+                            f"Kanalgebläse {n}",
+                        ),
+                        "state_attributes": {"preset_mode": {"state": {"auto": "Auto"}}},
+                    }
+                    for n in (1, 2)
+                },
             },
             "select": {"power_level": name("Power level", "Puissance", "Potenza", "Leistungsstufe")},
             "switch": {

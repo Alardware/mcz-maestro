@@ -29,6 +29,8 @@ _WRITE_MAP: dict[int, tuple[int, Any]] = {
     50: (49, lambda v: v),
     1111: (25, lambda v: v),
     42: (26, lambda v: v),
+    38: (3, lambda v: v),
+    39: (4, lambda v: v),
 }
 
 
