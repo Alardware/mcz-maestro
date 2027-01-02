@@ -156,6 +156,28 @@ async def test_reconnects_after_drop(fake_cloud, http) -> None:
         await cloud.stop()
 
 
+@pytest.mark.parametrize("cause", ["drop", "stop"])
+async def test_command_waiting_for_its_turn_fails_when_link_ends(fake_cloud, http, cause) -> None:
+    """A command already out of the queue must not leave its caller waiting forever."""
+    sink = Sink()
+    cloud = _cloud(http, fake_cloud.url, sink, command_interval=30)
+    await cloud.start()
+    try:
+        await sink.next_state()
+        command = asyncio.create_task(cloud.send("C|WriteParametri|34|40"))
+        await asyncio.sleep(0.1)  # taken by the send loop, held by the 30 s spacing
+        assert not command.done()
+        if cause == "drop":
+            await fake_cloud.drop_all()
+        else:
+            await cloud.stop()
+        with pytest.raises(api.NotConnected):
+            await asyncio.wait_for(command, 2)
+        assert "C|WriteParametri|34|40" not in fake_cloud.commands
+    finally:
+        await cloud.stop()
+
+
 async def test_keeps_retrying_until_cloud_answers(fake_cloud_factory, http, dead_url) -> None:
     sink = Sink()
     cloud = _cloud(http, dead_url, sink)

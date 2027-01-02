@@ -261,14 +261,20 @@ class MaestroCloud:
         loop = asyncio.get_running_loop()
         while True:
             call_type, request, future = await self._queue.get()
-            wait = self._last_emit + self._command_interval - loop.time()
-            if wait > 0:
-                await asyncio.sleep(wait)
-            client = self._client
             try:
+                wait = self._last_emit + self._command_interval - loop.time()
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                client = self._client
                 if client is None:
                     raise NotConnected("MCZ cloud not connected")
                 await client.emit("chiedo", self._payload(call_type, request))
+            except asyncio.CancelledError:
+                # Link lost or stopping. This command already left the queue, so
+                # _fail_pending cannot see it: tell its caller here.
+                if not future.done():
+                    future.set_exception(NotConnected("connection lost"))
+                raise
             except (SocketIOError, NotConnected) as err:
                 if not future.done():
                     future.set_exception(NotConnected(str(err)))
