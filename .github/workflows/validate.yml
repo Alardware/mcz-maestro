@@ -24,10 +24,19 @@ jobs:
 
   tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.13 stays on Home Assistant 2026.2; 3.14 follows the latest release.
+        python-version: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python-version }}
       - run: pip install pytest-homeassistant-custom-component
+      # Its test fixtures need the habluetooth version pinned by Home Assistant.
+      - run: |
+          ha_dir=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent)")
+          pip install -c "$ha_dir/package_constraints.txt" habluetooth
       - run: pytest -q
