@@ -176,14 +176,17 @@ class MaestroCoordinator(DataUpdateCoordinator[MaestroState]):
         key = f"component.{DOMAIN}.entity.sensor.alarm.state.{state.alarm_key}"
         return texts.get(key) or state.alarm_label or ""
 
+    def _device_id(self) -> str | None:
+        """Registry id of the stove, sent with alarm and safety events."""
+        entry_id = self.config_entry.entry_id
+        devices = dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)
+        return next((d.id for d in devices if (DOMAIN, entry_id) in d.identifiers), None)
+
     async def _fire_alarm(self, state: MaestroState) -> None:
-        device = dr.async_get(self.hass).async_get_device(
-            identifiers={(DOMAIN, self.config_entry.entry_id)}
-        )
         self.hass.bus.async_fire(
             EVENT_ALARM,
             {
-                "device_id": device.id if device else None,
+                "device_id": self._device_id(),
                 "code": state.alarm_code,
                 "state": state.state_key,
                 "label": await self._alarm_text(state),
@@ -191,12 +194,6 @@ class MaestroCoordinator(DataUpdateCoordinator[MaestroState]):
         )
 
     # ------------------------------------------------------------- safety
-    def _device_id(self) -> str | None:
-        device = dr.async_get(self.hass).async_get_device(
-            identifiers={(DOMAIN, self.config_entry.entry_id)}
-        )
-        return device.id if device else None
-
     async def _safety_texts(self, result: SafetyResult) -> tuple[str, str]:
         """(message, title) in Home Assistant's language."""
         texts = await self._texts("exceptions")

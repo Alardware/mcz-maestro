@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.mcz_maestro.api import MaestroCloud, stove_id
@@ -41,6 +42,12 @@ async def setup_integration(
     if expect_loaded:
         assert entry.state is ConfigEntryState.LOADED
     return entry
+
+
+def stove_device(hass: HomeAssistant, entry: MockConfigEntry) -> dr.DeviceEntry:
+    """The single device of a config entry."""
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return device
 
 
 async def wait_for(predicate: Callable[[], bool], timeout: float = 5.0) -> None:

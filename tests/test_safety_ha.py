@@ -8,7 +8,6 @@ from unittest.mock import patch
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import async_capture_events
 
 from custom_components.mcz_maestro.const import (
@@ -19,12 +18,11 @@ from custom_components.mcz_maestro.const import (
     CONF_SAFETY_REVERT,
     CONF_SCAN_INTERVAL,
     CONF_SHUTDOWN_TEMP,
-    DOMAIN,
     EVENT_SAFETY,
 )
 from custom_components.mcz_maestro.safety import SafetyConfig
 
-from .helpers import assert_sent, setup_integration, wait_for
+from .helpers import assert_sent, setup_integration, stove_device, wait_for
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
@@ -50,7 +48,7 @@ async def _push(entry, cloud, **values: int) -> None:
     await entry.runtime_data.cloud.request_info()
 
 
-async def test_eco_restored_after_delay(hass: HomeAssistant, fake_cloud) -> None:
+async def test_eco_restored_after_delay(hass: HomeAssistant, fake_cloud, caplog) -> None:
     events = async_capture_events(hass, EVENT_SAFETY)
     with patch(NOTIFY) as notify:
         entry = await setup_integration(hass, fake_cloud)
@@ -62,9 +60,10 @@ async def test_eco_restored_after_delay(hass: HomeAssistant, fake_cloud) -> None
         await assert_sent(fake_cloud, "C|WriteParametri|41|1")
         await wait_for(lambda: len(events) == 1)
         await wait_for(lambda: hass.states.get("switch.poele_eco_stop").state == "on")
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = stove_device(hass, entry)
     assert events[0].data["action"] == "eco_restored"
     assert events[0].data["device_id"] == device.id
+    assert "deprecated" not in caplog.text
     assert "Eco Stop" in events[0].data["label"]
     notify.assert_called_once()
     assert "Eco Stop" in notify.call_args.args[1]

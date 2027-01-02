@@ -9,13 +9,12 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import async_capture_events
 
 from custom_components.mcz_maestro import async_register_card
-from custom_components.mcz_maestro.const import CARD_URL, DOMAIN, EVENT_ALARM
+from custom_components.mcz_maestro.const import CARD_URL, EVENT_ALARM
 
-from .helpers import setup_integration, wait_for
+from .helpers import setup_integration, stove_device, wait_for
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
@@ -24,7 +23,7 @@ async def test_setup_and_unload(hass: HomeAssistant, fake_cloud) -> None:
     entry = await setup_integration(hass, fake_cloud)
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("climate.poele") is not None
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = stove_device(hass, entry)
     assert device.manufacturer == "MCZ"
     assert device.name == "Poêle"
     assert await hass.config_entries.async_unload(entry.entry_id)
@@ -64,11 +63,11 @@ async def test_connectivity_sensor_follows_link(hass: HomeAssistant, fake_cloud)
         await wait_for(lambda: hass.states.get("binary_sensor.poele_mcz_cloud").state == "off")
 
 
-async def test_alarm_event_fired_once_per_alarm(hass: HomeAssistant, fake_cloud) -> None:
+async def test_alarm_event_fired_once_per_alarm(hass: HomeAssistant, fake_cloud, caplog) -> None:
     events = async_capture_events(hass, EVENT_ALARM)
     entry = await setup_integration(hass, fake_cloud)
     cloud = entry.runtime_data.cloud
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = stove_device(hass, entry)
 
     fake_cloud.set_value(1, 50)
     await cloud.request_info()
@@ -79,6 +78,7 @@ async def test_alarm_event_fired_once_per_alarm(hass: HomeAssistant, fake_cloud)
         "state": "alarm_a01",
         "label": "A01 – Ignition failed",
     }
+    assert "deprecated" not in caplog.text
     await cloud.request_info()
     await asyncio.sleep(0.2)
     assert len(events) == 1
